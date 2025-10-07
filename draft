@@ -1,0 +1,328 @@
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { CheckCircle2, Smile, ShieldCheck, Handshake, ArrowRight, Rocket, Sparkles, Phone, Mail, MapPin, Quote, Languages } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+
+// Brand palette inspired by warm, happy tones (distinct from PwC)
+const brand = {
+  bg: "from-amber-400 via-orange-400 to-rose-300",
+  primary: "#ff8a00",
+  dark: "#1f2937",
+};
+
+// Simple i18n dictionary
+const strings = {
+  en: {
+    brand: "PWH Consulting",
+    tagline: "Pay When Happy — value first, invoice later.",
+    navHow: "How it works",
+    navServices: "Services",
+    navProof: "Proof",
+    navContact: "Contact",
+    ctaDiscovery: "Get a Free Discovery",
+    heroTitleA: "Consulting that ",
+    heroTitleUnderline: "earns",
+    heroTitleB: " your payment.",
+    heroCtasStart: "Start a Project",
+    heroCtasModel: "See Engagement Model",
+    heroBadges: "Satisfaction‑based billing • Transparent milestones • No surprises",
+    cardTitle: "Outcome‑Based Engagement",
+    ob1: "Define success with you",
+    ob2: "Deliver in short, proven sprints",
+    ob3: "You pay when you confirm value",
+    fTrustTitle: "Trust‑First",
+    fTrustDesc: "A clear scope, shared metrics, and demoable milestones. We win when you do.",
+    fShipTitle: "Delivery that Ships",
+    fShipDesc: "Lean sprints with stakeholder feedback baked in — momentum from week one.",
+    fRiskTitle: "Risk‑Reduced",
+    fRiskDesc: "Outcome‑based billing aligns incentives and de‑risks your investment.",
+    howTitle: "How “Pay When Happy” Works",
+    howSub: "Three steps to clarity, impact, and a smile.",
+    step1Title: "Co‑Design Success",
+    step1Desc: "We define outcomes, metrics, and acceptance criteria together.",
+    step2Title: "Deliver & Demo",
+    step2Desc: "We build in short sprints, demo frequently, and iterate fast.",
+    step3Title: "Approve & Pay",
+    step3Desc: "You release payment only when the value is realized and you’re happy.",
+    proofTitle: "Client Testimonial",
+    proofQuote: "PWH aligned to our outcomes and delivered real value before asking for a cent. It changed how we buy consulting.",
+    contactTitle: "Let’s talk about your goals",
+    contactSub: "Get a free discovery call. We’ll map outcomes, timelines, and your path to “happy.”",
+    phone: "+1 (xxx) xxx‑xxxx",
+    email: "hello@pwh.consulting",
+    location: "Montréal • Remote",
+    formName: "Full name",
+    formEmail: "Email",
+    formCompany: "Company",
+    formOutcome: "What outcome are you after? (e.g., Launch portal, Improve CX)",
+    formMsg: "Tell us a bit about your challenge…",
+    formSubmit: "Request Discovery",
+    footerLine: "Outcome‑based consulting. Pay when you’re happy.",
+    langLabel: "FR",
+  },
+  fr: {
+    brand: "PWH Conseil",
+    tagline: "Pay When Happy — la valeur d’abord, la facture ensuite.",
+    navHow: "Méthode",
+    navServices: "Services",
+    navProof: "Preuves",
+    navContact: "Contact",
+    ctaDiscovery: "Obtenir une séance découverte",
+    heroTitleA: "Un conseil qui ",
+    heroTitleUnderline: "mérite",
+    heroTitleB: " votre paiement.",
+    heroCtasStart: "Démarrer un projet",
+    heroCtasModel: "Voir le modèle d’engagement",
+    heroBadges: "Facturation à la satisfaction • Jalons transparents • Zéro surprise",
+    cardTitle: "Engagement basé sur les résultats",
+    ob1: "Définir le succès avec vous",
+    ob2: "Livrer en sprints courts et éprouvés",
+    ob3: "Vous payez quand la valeur est confirmée",
+    fTrustTitle: "La confiance d’abord",
+    fTrustDesc: "Périmètre clair, métriques partagées, jalons démontrables. On gagne quand vous gagnez.",
+    fShipTitle: "Livraison qui expédie",
+    fShipDesc: "Sprints légers avec retours des parties prenantes — de l’élan dès la première semaine.",
+    fRiskTitle: "Risque réduit",
+    fRiskDesc: "La facturation à l’impact aligne les intérêts et réduit votre risque.",
+    howTitle: "Comment fonctionne “Pay When Happy”",
+    howSub: "Trois étapes vers la clarté, l’impact et le sourire.",
+    step1Title: "Co‑concevoir le succès",
+    step1Desc: "Nous définissons ensemble résultats, métriques et critères d’acceptation.",
+    step2Title: "Livrer & Démontrer",
+    step2Desc: "Nous construisons en sprints courts, démo fréquente, itération rapide.",
+    step3Title: "Valider & Payer",
+    step3Desc: "Vous payez seulement quand la valeur est réalisée et que vous êtes satisfait.",
+    proofTitle: "Témoignage client",
+    proofQuote: "PWH s’est aligné sur nos objectifs et a livré une vraie valeur avant de demander un cent. Cela a changé notre manière d’acheter du conseil.",
+    contactTitle: "Parlons de vos objectifs",
+    contactSub: "Profitez d’une découverte gratuite. Traçons les résultats, l’échéancier et le chemin vers votre “happy”.",
+    phone: "+1 (xxx) xxx‑xxxx",
+    email: "bonjour@pwh.consulting",
+    location: "Montréal • À distance",
+    formName: "Nom complet",
+    formEmail: "Courriel",
+    formCompany: "Organisation",
+    formOutcome: "Quel résultat visez‑vous ? (ex. Lancer un portail, Améliorer l’EX)",
+    formMsg: "Parlez‑nous de votre défi…",
+    formSubmit: "Demander la découverte",
+    footerLine: "Conseil basé sur l’impact. Payez quand vous êtes heureux.",
+    langLabel: "EN",
+  },
+};
+
+function useI18n() {
+  const [lang, setLang] = useState("en");
+  const t = (key) => strings[lang][key];
+  return { lang, setLang, t };
+}
+
+function Logo({ label }) {
+  return (
+    <div className="flex items-center gap-2 select-none">
+      <div className="relative inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/90 shadow">
+        <span className="text-xl font-black tracking-tight text-gray-800">pwh</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="text-xl font-semibold text-white drop-shadow">{label}</span>
+        <Smile className="w-5 h-5 text-white drop-shadow" />
+      </div>
+    </div>
+  );
+}
+
+function Tagline({ text }) {
+  return (
+    <p className="text-white/90 text-lg md:text-xl">{text}</p>
+  );
+}
+
+const Feature = ({ icon: Icon, title, desc }) => (
+  <Card className="rounded-2xl shadow-lg border-white/20 bg-white/80 backdrop-blur-sm">
+    <CardHeader>
+      <CardTitle className="flex items-center gap-3 text-gray-900">
+        <Icon className="w-6 h-6" /> {title}
+      </CardTitle>
+    </CardHeader>
+    <CardContent>
+      <p className="text-gray-700 leading-relaxed">{desc}</p>
+    </CardContent>
+  </Card>
+);
+
+const Step = ({ number, title, desc }) => (
+  <div className="grid gap-3 p-6 rounded-2xl bg-white/85 backdrop-blur border border-white/30 shadow">
+    <div className="flex items-center gap-3">
+      <div className="w-9 h-9 rounded-full bg-gray-900 text-white grid place-content-center font-bold">
+        {number}
+      </div>
+      <h4 className="text-lg font-semibold text-gray-900">{title}</h4>
+    </div>
+    <p className="text-gray-700">{desc}</p>
+  </div>
+);
+
+export default function PWHLanding() {
+  const { lang, setLang, t } = useI18n();
+
+  return (
+    <div className={`min-h-screen w-full bg-gradient-to-br ${brand.bg}`}>
+      {/* Header */}
+      <header className="container mx-auto px-4 py-5">
+        <div className="flex items-center justify-between">
+          <Logo label={t("brand")} />
+          <nav className="hidden md:flex items-center gap-6 text-white/95">
+            <a href="#how" className="hover:underline">{t("navHow")}</a>
+            <a href="#services" className="hover:underline">{t("navServices")}</a>
+            <a href="#proof" className="hover:underline">{t("navProof")}</a>
+            <a href="#contact" className="hover:underline">{t("navContact")}</a>
+          </nav>
+          <div className="flex items-center gap-2">
+            <Button className="rounded-2xl px-4 md:px-6 bg-gray-900 text-white hover:bg-gray-800">
+              {t("ctaDiscovery")}
+            </Button>
+            <Button
+              variant="secondary"
+              aria-label="Toggle Language"
+              onClick={() => setLang(lang === "en" ? "fr" : "en")}
+              className="rounded-2xl px-3 bg-white/90 backdrop-blur border-white/50 text-gray-900 hover:bg-white"
+            >
+              <Languages className="w-4 h-4 mr-1" /> {strings[lang].langLabel}
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <section className="relative">
+        <div className="container mx-auto px-4 py-14">
+          <div className="grid md:grid-cols-2 gap-8 items-center">
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+              <h1 className="text-4xl md:text-6xl font-black leading-tight text-gray-900">
+                {t("heroTitleA")}<span className="underline decoration-white/60 decoration-8 underline-offset-8">{t("heroTitleUnderline")}</span>{t("heroTitleB")}
+              </h1>
+              <div className="mt-4"><Tagline text={t("tagline")} /></div>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button className="rounded-2xl px-6 py-6 text-base bg-gray-900 hover:bg-gray-800">
+                  {t("heroCtasStart")} <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+                <Button variant="secondary" className="rounded-2xl px-6 py-6 text-base bg-white/90 backdrop-blur border-white/50">
+                  {t("heroCtasModel")}
+                </Button>
+              </div>
+              <div className="mt-6 flex items-center gap-3 text-white/95">
+                <ShieldCheck className="w-5 h-5" />
+                <span className="text-sm">{t("heroBadges")}</span>
+              </div>
+            </motion.div>
+
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}>
+              <div className="relative">
+                <div className="absolute -inset-3 bg-white/40 blur-2xl rounded-3xl"></div>
+                <Card className="relative rounded-3xl border-white/30 bg-white/90 backdrop-blur shadow-2xl">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Sparkles className="w-5 h-5" /> {t("cardTitle")}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="text-gray-700">
+                    <ul className="space-y-3">
+                      <li className="flex gap-2"><CheckCircle2 className="w-5 h-5 text-emerald-600"/> {t("ob1")}</li>
+                      <li className="flex gap-2"><CheckCircle2 className="w-5 h-5 text-emerald-600"/> {t("ob2")}</li>
+                      <li className="flex gap-2"><CheckCircle2 className="w-5 h-5 text-emerald-600"/> {t("ob3")}</li>
+                    </ul>
+                  </CardContent>
+                </Card>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section id="services" className="container mx-auto px-4 pb-4">
+        <div className="grid md:grid-cols-3 gap-6">
+          <Feature icon={Handshake} title={t("fTrustTitle")} desc={t("fTrustDesc")} />
+          <Feature icon={Rocket} title={t("fShipTitle")} desc={t("fShipDesc")} />
+          <Feature icon={ShieldCheck} title={t("fRiskTitle")} desc={t("fRiskDesc")} />
+        </div>
+      </section>
+
+      {/* How it Works */}
+      <section id="how" className="container mx-auto px-4 py-16">
+        <div className="max-w-3xl mb-8">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900">{t("howTitle")}</h2>
+          <p className="text-gray-700 mt-2">{t("howSub")}</p>
+        </div>
+        <div className="grid md:grid-cols-3 gap-6">
+          <Step number={1} title={t("step1Title")} desc={t("step1Desc")} />
+          <Step number={2} title={t("step2Title")} desc={t("step2Desc")} />
+          <Step number={3} title={t("step3Title")} desc={t("step3Desc")} />
+        </div>
+      </section>
+
+      {/* Social proof */}
+      <section id="proof" className="container mx-auto px-4 pb-16">
+        <div className="grid md:grid-cols-3 gap-6">
+          {[1,2,3].map((i) => (
+            <Card key={i} className="rounded-2xl bg-white/90 backdrop-blur border-white/30">
+              <CardHeader>
+                <CardTitle className="text-gray-900 flex items-center gap-2"><Quote className="w-5 h-5"/> {t("proofTitle")}</CardTitle>
+              </CardHeader>
+              <CardContent className="text-gray-700">
+                {t("proofQuote")}
+                <div className="mt-4 text-sm text-gray-600">— Client name, Title • Company</div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* Contact */}
+      <section id="contact" className="relative">
+        <div className="container mx-auto px-4 pb-24">
+          <div className="grid lg:grid-cols-2 gap-8 items-start">
+            <div>
+              <h3 className="text-3xl font-extrabold text-gray-900">{t("contactTitle")}</h3>
+              <p className="mt-2 text-gray-700">{t("contactSub")}</p>
+              <div className="mt-6 grid sm:grid-cols-3 gap-4 text-gray-800">
+                <div className="flex items-center gap-2"><Phone className="w-4 h-4"/> {t("phone")}</div>
+                <div className="flex items-center gap-2"><Mail className="w-4 h-4"/> {t("email")}</div>
+                <div className="flex items-center gap-2"><MapPin className="w-4 h-4"/> {t("location")}</div>
+              </div>
+            </div>
+            <Card className="rounded-2xl border-white/30 bg-white/90 backdrop-blur shadow-xl">
+              <CardContent className="pt-6">
+                <form className="grid gap-4">
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <Input placeholder={t("formName")} />
+                    <Input type="email" placeholder={t("formEmail")} />
+                  </div>
+                  <Input placeholder={t("formCompany")} />
+                  <Input placeholder={t("formOutcome")} />
+                  <Textarea rows={5} placeholder={t("formMsg")} />
+                  <Button className="rounded-2xl h-12 text-base bg-gray-900 hover:bg-gray-800">{t("formSubmit")}</Button>
+                </form>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-gray-950 text-white">
+        <div className="container mx-auto px-4 py-10 grid md:grid-cols-2 gap-6">
+          <div>
+            <div className="flex items-center gap-2"><Smile className="w-5 h-5"/><span className="font-semibold">{t("brand")}</span></div>
+            <p className="text-white/70 mt-2 text-sm">{t("footerLine")}</p>
+          </div>
+          <div className="md:text-right text-white/70 text-sm">
+            © {new Date().getFullYear()} PWH Consulting. All rights reserved.
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
